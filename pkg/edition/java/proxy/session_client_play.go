@@ -80,6 +80,14 @@ func newClientPlaySessionHandler(player *connectedPlayer) *clientPlaySessionHand
 var _ netmc.SessionHandler = (*clientPlaySessionHandler)(nil)
 
 func (c *clientPlaySessionHandler) HandlePacket(pc *proto.PacketContext) {
+	forward, modified := applyProxyInterceptors(c.player, pc)
+	if !forward {
+		return
+	}
+	if modified != nil {
+		pc = modified
+	}
+
 	if !pc.KnownPacket() {
 		c.forwardToServer(pc)
 		return

@@ -58,6 +58,14 @@ func newBackendPlaySessionHandler(serverConn *serverConnection) (netmc.SessionHa
 }
 
 func (b *backendPlaySessionHandler) HandlePacket(pc *proto.PacketContext) {
+	forward, modified := applyServerInterceptors(b.serverConn, pc)
+	if !forward {
+		return
+	}
+	if modified != nil {
+		pc = modified
+	}
+
 	if !pc.KnownPacket() {
 		// forward unknown packet to player
 		b.forwardToPlayer(pc, nil)
